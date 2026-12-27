@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Личная читалка — Программирование на Python</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+
+    :root {
+      --bg: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-elevated: #273549;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --code-bg: #1e1e2e;
+      --font-reader: 'Inter', system-ui, -apple-system, sans-serif;
+      --reader-size: 17px;
+      --reader-lh: 1.7;
+      --reader-width: 780px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    body[data-theme="light"] {
+      --bg: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-elevated: #f1f5f9;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --code-bg: #0f172a;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    body[data-theme="sepia"] {
+      --bg: #f4ecd8;
+      --bg-panel: #fbf5e6;
+      --bg-elevated: #ede2c6;
+      --text: #3d3122;
+      --text-muted: #7a6850;
+      --border: #dfd1b0;
+      --accent: #b45309;
+      --accent-hover: #92400e;
+      --accent-soft: rgba(180, 83, 9, 0.12);
+      --code-bg: #292524;
+      --shadow: 0 8px 24px rgba(61, 49, 34, 0.12);
+    }
+
+    body[data-theme="oled"] {
+      --bg: #000000;
+      --bg-panel: #0a0a0a;
+      --bg-elevated: #171717;
+      --text: #e5e5e5;
+      --text-muted: #8a8a8a;
+      --border: #262626;
+      --accent: #22d3ee;
+      --accent-hover: #06b6d4;
+      --accent-soft: rgba(34, 211, 238, 0.12);
+      --code-bg: #111111;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.8);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border-color: var(--border);
+    }
+    .elevated {
+      background: var(--bg-elevated);
+      border-color: var(--border);
+    }
+    .muted { color: var(--text-muted); }
+    .accent-text { color: var(--accent); }
+    .accent-bg { background: var(--accent); color: #fff; }
+    .accent-bg:hover { background: var(--accent-hover); }
+    .accent-soft { background: var(--accent-soft); color: var(--accent); }
+
+    /* Custom scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    /* Reader typography */
+    .reader-content {
+      font-family: var(--font-reader);
+      font-size: var(--reader-size);
+      line-height: var(--reader-lh);
+      max-width: var(--reader-width);
+      margin: 0 auto;
+      word-wrap: break-word;
+    }
+    .reader-content h1 {
+      font-size: 1.85em;
+      font-weight: 700;
+      line-height: 1.25;
+      margin: 0.4em 0 0.75em;
+      letter-spacing: -0.02em;
+    }
+    .reader-content h2 {
+      font-size: 1.4em;
+      font-weight: 600;
+      margin: 1.5em 0 0.6em;
+      padding-bottom: 0.25em;
+      border-bottom: 1px solid var(--border);
+    }
+    .reader-content h3 {
+      font-size: 1.15em;
+      font-weight: 600;
+      margin: 1.25em 0 0.5em;
+    }
+    .reader-content p { margin: 0 0 1em; }
+    .reader-content ul, .reader-content ol {
+      margin: 0 0 1em 1.4em;
+      padding: 0;
+    }
+    .reader-content ul { list-style-type: disc; }
+    .reader-content ol { list-style-type: decimal; }
+    .reader-content li { margin-bottom: 0.4em; }
+    .reader-content blockquote {
+      margin: 1.25em 0;
+      padding: 0.75em 1.1em;
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 8px 8px 0;
+      font-style: italic;
+    }
+    .reader-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.25em 0;
+      font-size: 0.92em;
+    }
+    .reader-content th, .reader-content td {
+      border: 1px solid var(--border);
+      padding: 0.55em 0.8em;
+      text-align: left;
+    }
+    .reader-content th {
+      background: var(--bg-elevated);
+      font-weight: 600;
+    }
+    .reader-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      margin: 1em auto;
+      display: block;
+    }
+    .reader-content a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .reader-content code:not(pre code) {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88em;
+      background: var(--bg-elevated);
+      padding: 0.15em 0.4em;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+    .code-wrapper {
+      position: relative;
+      margin: 1.25em 0;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.45rem 0.9rem;
+      background: rgba(255, 255, 255, 0.04);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.75rem;
+      color: #94a3b8;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .reader-content pre {
+      margin: 0;
+      padding: 1rem 1.1rem;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.87em;
+      line-height: 1.6;
+      background: transparent !important;
+    }
+    .reader-content pre code {
+      background: transparent !important;
+      padding: 0 !important;
+      border: none !important;
+      font-family: inherit;
+    }
+    mark.search-hl {
+      background: #facc15;
+      color: #0f172a;
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+
+    /* Drop overlay */
+    #dropOverlay {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+    #dropOverlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Zen mode */
+    body.zen-mode #sidebar,
+    body.zen-mode #topbar {
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    body.zen-mode #sidebar {
+      transform: translateX(-100%);
+    }
+    body.zen-mode #zenExitBtn {
+      display: inline-flex;
+    }
+    #zenExitBtn { display: none; }
+
+    /* Mobile drawer */
+    @media (max-width: 1023px) {
+      #sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 40;
+        transform: translateX(-100%);
+        transition: transform 0.25s ease;
+      }
+      #sidebar.open { transform: translateX(0); }
+    }
+
+    .progress-bar-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      z-index: 60;
+      background: transparent;
+      pointer-events: none;
+    }
+    #readingProgress {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s linear;
+    }
+
+    #pdfCanvasWrap canvas {
+      display: block;
+      margin: 0 auto 1.25rem;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      max-width: 100%;
+      height: auto !important;
+      background: #fff;
+    }
+
+    .popover-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    /* Toast */
+    #toastContainer {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      pointer-events: none;
+    }
+    .toast-item {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.65rem 1rem;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      animation: fadeSlide 0.2s ease;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body data-theme="dark" class="overflow-hidden">
+  <!-- Reading Progress Bar -->
+  <div class="progress-bar-track"><div id="readingProgress"></div></div>
+
+  <!-- Full-screen Drag & Drop Overlay -->
+  <div id="dropOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-6">
+    <div class="border-2 border-dashed border-sky-400 rounded-2xl p-10 text-center max-w-md w-full bg-slate-900/90">
+      <div class="w-16 h-16 rounded-2xl bg-sky-500/15 text-sky-400 flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="folder-archive" class="w-8 h-8"></i>
+      </div>
+      <h2 class="text-xl font-semibold text-white mb-2">Отпустите файл для открытия</h2>
+      <p class="text-sm text-slate-300">Поддерживаются ZIP-архивы, PDF, HTML, Markdown, TXT и файлы .py. Всё обрабатывается локально в браузере.</p>
+    </div>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="fixed inset-0 z-30 bg-black/50 hidden lg:hidden"></div>
+
+  <!-- Exit Zen Mode Button -->
+  <button id="zenExitBtn" class="fixed top-4 right-4 z-50 items-center gap-2 px-3 py-2 rounded-xl popover-panel text-sm font-medium hover:opacity-90 transition cursor-pointer" title="Выйти из режима дзен (F или Esc)">
+    <i data-lucide="minimize-2" class="w-4 h-4 accent-text"></i>
+    <span>Обычный режим</span>
+  </button>
+
+  <div class="flex h-screen w-screen overflow-hidden">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-80 shrink-0 panel border-r flex flex-col h-full transition-all duration-200">
+      <!-- Brand -->
+      <div class="p-4 border-b flex items-center justify-between gap-2" style="border-color: var(--border)">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl accent-soft flex items-center justify-center shrink-0">
+            <i data-lucide="book-open" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="font-semibold text-sm truncate">Моя читалка</div>
+            <div id="librarySubtitle" class="text-xs muted truncate">Демо-материал • Python</div>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg hover:opacity-80 elevated border cursor-pointer" title="Закрыть меню">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Open File Button -->
+      <div class="p-3 border-b" style="border-color: var(--border)">
+        <input id="fileInput" type="file" accept=".zip,.pdf,.html,.htm,.md,.txt,.py" class="hidden" multiple>
+        <button id="openFileBtn" class="w-full py-2.5 px-3 rounded-xl accent-bg font-medium text-sm flex items-center justify-center gap-2 transition cursor-pointer shadow-sm">
+          <i data-lucide="upload" class="w-4 h-4"></i>
+          <span>Открыть ZIP / PDF / файл</span>
+        </button>
+        <p class="text-[11px] muted text-center mt-1.5">Файлы не загружаются в интернет</p>
+      </div>
+
+      <!-- Sidebar Tabs -->
+      <div class="grid grid-cols-3 border-b text-xs font-medium" style="border-color: var(--border)">
+        <button data-stab="files" class="stab-btn py-2.5 flex items-center justify-center gap-1.5 border-b-2 transition cursor-pointer" style="border-color: var(--accent); color: var(--accent)">
+          <i data-lucide="list" class="w-3.5 h-3.5"></i>
+          <span>Разделы</span>
+        </button>
+        <button data-stab="bookmarks" class="stab-btn py-2.5 flex items-center justify-center gap-1.5 border-b-2 border-transparent muted transition cursor-pointer">
+          <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+          <span>Закладки</span>
+        </button>
+        <button data-stab="notes" class="stab-btn py-2.5 flex items-center justify-center gap-1.5 border-b-2 border-transparent muted transition cursor-pointer">
+          <i data-lucide="sticky-note" class="w-3.5 h-3.5"></i>
+          <span>Заметки</span>
+        </button>
+      </div>
+
+      <!-- Tab: Files / TOC -->
+      <div id="stab-files" class="flex-1 flex flex-col min-h-0">
+        <div class="p-2.5">
+          <div class="relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="fileFilterInput" type="text" placeholder="Поиск по разделам..." class="w-full pl-8 pr-3 py-1.5 text-sm rounded-lg elevated border focus:outline-none" style="color: var(--text)">
+          </div>
+        </div>
+        <div id="fileList" class="flex-1 overflow-y-auto px-2 pb-4 space-y-1"></div>
+      </div>
+
+      <!-- Tab: Bookmarks -->
+      <div id="stab-bookmarks" class="flex-1 hidden flex-col min-h-0">
+        <div class="p-3 border-b flex items-center justify-between" style="border-color: var(--border)">
+          <span class="text-xs muted">Сохранённые места</span>
+          <button id="addBookmarkQuickBtn" class="text-xs accent-text font-medium flex items-center gap-1 hover:underline cursor-pointer">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Добавить
+          </button>
+        </div>
+        <div id="bookmarkList" class="flex-1 overflow-y-auto p-2 space-y-1.5"></div>
+      </div>
+
+      <!-- Tab: Notes -->
+      <div id="stab-notes" class="flex-1 hidden flex-col min-h-0 p-3 gap-2.5">
+        <div class="text-xs muted flex items-center justify-between">
+          <span>Личные заметки к разделу</span>
+          <span id="noteSavedStatus" class="text-[11px] accent-text opacity-0 transition-opacity">Сохранено</span>
+        </div>
+        <textarea id="noteTextarea" placeholder="Запишите важные мысли, формулы, вопросы или куски кода..." class="flex-1 w-full p-3 text-sm rounded-xl elevated border resize-none focus:outline-none" style="color: var(--text)"></textarea>
+        <div class="flex items-center justify-between gap-2">
+          <button id="exportNotesBtn" class="text-xs px-2.5 py-1.5 rounded-lg elevated border hover:opacity-80 flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Экспорт .txt
+          </button>
+          <button id="clearNoteBtn" class="text-xs px-2.5 py-1.5 rounded-lg muted hover:opacity-80 cursor-pointer">Очистить</button>
+        </div>
+      </div>
+
+      <!-- Footer stats -->
+      <div class="px-3.5 py-2.5 border-t text-[11px] muted flex items-center justify-between" style="border-color: var(--border)">
+        <span id="readCountStat">Прочитано: 0 / 3</span>
+        <button id="openShortcutsBtn" class="hover:underline flex items-center gap-1 cursor-pointer">
+          <i data-lucide="keyboard" class="w-3.5 h-3.5"></i> Клавиши
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0 h-full relative">
+      <!-- Top Bar -->
+      <header id="topbar" class="h-14 shrink-0 panel border-b px-3 sm:px-4 flex items-center justify-between gap-2 transition-all duration-200 relative z-20" style="border-color: var(--border)">
+        <!-- Left -->
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <button id="toggleSidebarBtn" class="p-2 rounded-lg elevated border hover:opacity-80 transition cursor-pointer shrink-0" title="Показать/скрыть меню">
+            <i data-lucide="panel-left" class="w-4 h-4"></i>
+          </button>
+          <div class="min-w-0">
+            <h1 id="docTitle" class="text-sm font-semibold truncate">Добро пожаловать в личную читалку</h1>
+            <div id="docMeta" class="text-[11px] muted truncate hidden sm:block">Пример раздела • ~3 мин чтения</div>
+          </div>
+        </div>
+
+        <!-- Center: PDF Controls (hidden for non-PDF) -->
+        <div id="pdfControls" class="hidden items-center gap-1.5 px-2 py-1 rounded-xl elevated border shrink-0">
+          <button id="pdfPrevBtn" class="p-1 rounded hover:opacity-75 cursor-pointer" title="Предыдущая страница">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <div class="flex items-center gap-1 text-xs">
+            <input id="pdfPageInput" type="number" min="1" value="1" class="w-12 text-center py-0.5 rounded panel border text-xs focus:outline-none" style="color: var(--text)">
+            <span class="muted">/ <span id="pdfPageCount">1</span></span>
+          </div>
+          <button id="pdfNextBtn" class="p-1 rounded hover:opacity-75 cursor-pointer" title="Следующая страница">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+          <div class="w-px h-4 mx-1" style="background: var(--border)"></div>
+          <button id="pdfZoomOutBtn" class="p-1 rounded hover:opacity-75 cursor-pointer" title="Уменьшить">
+            <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
+          </button>
+          <span id="pdfZoomLabel" class="text-xs muted w-10 text-center hidden sm:inline">120%</span>
+          <button id="pdfZoomInBtn" class="p-1 rounded hover:opacity-75 cursor-pointer" title="Увеличить">
+            <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Study Timer -->
+          <button id="timerToggleBtn" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg elevated border text-xs font-mono hover:opacity-80 transition cursor-pointer" title="Таймер фокуса (25 минут)">
+            <i data-lucide="timer" class="w-3.5 h-3.5 accent-text"></i>
+            <span id="timerDisplay">25:00</span>
+          </button>
+
+          <!-- In-doc Search -->
+          <button id="docSearchToggleBtn" class="p-2 rounded-lg elevated border hover:opacity-80 transition cursor-pointer" title="Поиск по тексту (/)">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Mark as Read -->
+          <button id="markReadBtn" class="p-2 rounded-lg elevated border hover:opacity-80 transition cursor-pointer" title="Отметить раздел прочитанным">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Bookmark -->
+          <button id="bookmarkBtn" class="p-2 rounded-lg elevated border hover:opacity-80 transition cursor-pointer" title="Добавить закладку">
+            <i data-lucide="bookmark" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Reader Settings -->
+          <div class="relative">
+            <button id="settingsBtn" class="p-2 rounded-lg elevated border hover:opacity-80 transition cursor-pointer" title="Настройки чтения">
+              <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+            </button>
+            <div id="settingsPopover" class="hidden absolute right-0 top-12 w-72 rounded-2xl popover-panel p-4 z-50 space-y-4">
+              <div>
+                <div class="text-xs font-medium muted mb-2">Тема оформления</div>
+                <div class="grid grid-cols-4 gap-1.5">
+                  <button data-theme-set="dark" class="theme-btn py-2 px-1 rounded-lg border text-[11px] font-medium bg-slate-900 text-slate-100 border-slate-700 cursor-pointer">Тёмная</button>
+                  <button data-theme-set="oled" class="theme-btn py-2 px-1 rounded-lg border text-[11px] font-medium bg-black text-neutral-100 border-neutral-800 cursor-pointer">Ночь</button>
+                  <button data-theme-set="sepia" class="theme-btn py-2 px-1 rounded-lg border text-[11px] font-medium bg-[#f4ecd8] text-[#3d3122] border-[#d3c29c] cursor-pointer">Сепия</button>
+                  <button data-theme-set="light" class="theme-btn py-2 px-1 rounded-lg border text-[11px] font-medium bg-white text-slate-800 border-slate-300 cursor-pointer">Светлая</button>
+                </div>
+              </div>
+              <div>
+                <div class="text-xs font-medium muted mb-2">Шрифт</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button data-font-set="sans" class="font-btn py-1.5 rounded-lg elevated border text-xs cursor-pointer">Inter</button>
+                  <button data-font-set="serif" class="font-btn py-1.5 rounded-lg elevated border text-xs font-serif cursor-pointer">Lora</button>
+                  <button data-font-set="mono" class="font-btn py-1.5 rounded-lg elevated border text-xs font-mono cursor-pointer">Mono</button>
+                </div>
+              </div>
+              <div>
+                <div class="flex items-center justify-between text-xs mb-1.5">
+                  <span class="muted font-medium">Размер шрифта</span>
+                  <span id="fontSizeVal" class="font-mono">17px</span>
+                </div>
+                <input id="fontSizeRange" type="range" min="14" max="26" value="17" class="w-full accent-sky-500 cursor-pointer">
+              </div>
+              <div>
+                <div class="text-xs font-medium muted mb-1.5">Межстрочный интервал</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button data-lh-set="1.45" class="lh-btn py-1.5 rounded-lg elevated border text-xs cursor-pointer">Плотный</button>
+                  <button data-lh-set="1.7" class="lh-btn py-1.5 rounded-lg elevated border text-xs cursor-pointer">Обычный</button>
+                  <button data-lh-set="2.0" class="lh-btn py-1.5 rounded-lg elevated border text-xs cursor-pointer">Широкий</button>
+                </div>
+              </div>
+              <div>
+                <div class="text-xs font-medium muted mb-1.5">Ширина колонки</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button data-width-set="640px" class="width-btn py-1.5 rounded-lg elevated border text-xs cursor-pointer">Узкая</button>
+                  <button data-width-set="780px" class="width-btn py-1.5 rounded-lg elevated border text-xs cursor-pointer">Средняя</button>
+                  <button data-width-set="1020px" class="width-btn py-1.5 rounded-lg elevated border text-xs cursor-pointer">Широкая</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Zen Mode -->
+          <button id="zenBtn" class="p-2 rounded-lg elevated border hover:opacity-80 transition cursor-pointer" title="Режим чтения без отвлечений (F)">
+            <i data-lucide="maximize-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- In-Doc Search Bar -->
+      <div id="docSearchBar" class="hidden panel border-b px-4 py-2 items-center gap-2 z-10" style="border-color: var(--border)">
+        <i data-lucide="search" class="w-4 h-4 muted shrink-0"></i>
+        <input id="docSearchInput" type="text" placeholder="Найти в тексте..." class="flex-1 bg-transparent text-sm focus:outline-none" style="color: var(--text)">
+        <span id="docSearchCount" class="text-xs muted shrink-0"></span>
+        <button id="docSearchClearBtn" class="p-1 rounded hover:opacity-75 muted cursor-pointer" title="Сбросить">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Main Scrollable Viewport -->
+      <main id="readerViewport" class="flex-1 overflow-y-auto px-4 sm:px-8 py-6 sm:py-10">
+        <!-- Upload hint banner shown when in demo mode -->
+        <div id="demoBanner" class="max-w-3xl mx-auto mb-6 p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3" style="background: var(--accent-soft); border-color: var(--accent);">
+          <div class="text-sm">
+            <div class="font-semibold mb-0.5">Как открыть ваш учебник Гурикова (.zip)</div>
+            <div class="opacity-85 text-xs sm:text-sm">Перетащите файл архива прямо в это окно или нажмите кнопку «Открыть». Архив распакуется прямо в браузере — без загрузки в сеть.</div>
+          </div>
+          <button id="demoOpenBtn" class="shrink-0 px-4 py-2 rounded-xl accent-bg text-sm font-medium cursor-pointer transition">Выбрать архив</button>
+        </div>
+
+        <!-- Text / Markdown / HTML / Code Content -->
+        <article id="readerContent" class="reader-content"></article>
+
+        <!-- PDF Container -->
+        <div id="pdfCanvasWrap" class="hidden max-w-5xl mx-auto"></div>
+
+        <!-- Bottom Prev/Next Navigation -->
+        <nav id="chapterNav" class="max-w-3xl mx-auto mt-12 pt-6 border-t flex items-center justify-between gap-3" style="border-color: var(--border)">
+          <button id="prevChapterBtn" class="px-4 py-2.5 rounded-xl elevated border text-sm font-medium flex items-center gap-2 hover:opacity-80 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+            <span class="truncate max-w-[160px] sm:max-w-[220px]">Назад</span>
+          </button>
+          <button id="nextChapterBtn" class="px-4 py-2.5 rounded-xl elevated border text-sm font-medium flex items-center gap-2 hover:opacity-80 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer">
+            <span class="truncate max-w-[160px] sm:max-w-[220px]">Далее</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </nav>
+      </main>
+    </div>
+  </div>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div id="shortcutsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+    <div class="popover-panel rounded-2xl max-w-sm w-full p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-semibold text-base">Горячие клавиши</h3>
+        <button id="closeShortcutsBtn" class="p-1 rounded-lg hover:opacity-75 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-2.5 text-sm">
+        <div class="flex justify-between"><span class="muted">Предыдущий / следующий раздел</span><kbd class="px-2 py-0.5 rounded elevated border font-mono text-xs">← / →</kbd></div>
+        <div class="flex justify-between"><span class="muted">Поиск по тексту</span><kbd class="px-2 py-0.5 rounded elevated border font-mono text-xs">/</kbd></div>
+        <div class="flex justify-between"><span class="muted">Режим дзен (без меню)</span><kbd class="px-2 py-0.5 rounded elevated border font-mono text-xs">F</kbd></div>
+        <div class="flex justify-between"><span class="muted">Закладка</span><kbd class="px-2 py-0.5 rounded elevated border font-mono text-xs">B</kbd></div>
+        <div class="flex justify-between"><span class="muted">Закрыть окно / поиск</span><kbd class="px-2 py-0.5 rounded elevated border font-mono text-xs">Esc</kbd></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer"></div>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const STORAGE_KEY = 'personal_python_reader_v1';
+
+    // Default sample chapters so the reader opens immediately polished & testable
+    const DEMO_DOCS = [
+      {
+        id: 'demo-intro',
+        title: '1. Как пользоваться читалкой',
+        path: 'demo/01_intro.md',
+        type: 'md',
+        content: `# Удобное чтение учебных материалов по Python
+
+Эта страница создана специально для комфортного личного чтения книг, конспектов и архивов — **прямо на вашем устройстве**, без лишнего шума и отвлечений.
+
+## Что можно загрузить
+
+- **ZIP-архивы** (в том числе большие, от 45 МБ и выше) — архив распаковывается локально в браузере, а все разделы сразу появляются в оглавлении слева.
+- **PDF-книги** — встроенный просмотр с переключением страниц, масштабом, закладками и индикатором прогресса.
+- **HTML, Markdown (.md), TXT и Python (.py)** — автоматическое красивое оформление текста и подсветка синтаксиса кода.
+
+> Все ваши настройки темы, шрифта, закладки, отметки «Прочитано» и личные заметки сохраняются автоматически в браузере.
+
+## Пример кода с подсветкой
+
+\`\`\`python
+def study_plan(topics: list[str], minutes_per_day: int = 45) -> dict:
+    """Формирует простой план изучения разделов Python."""
+    return {
+        f"День {i + 1}": f"{topic} ({minutes_per_day} мин)"
+        for i, topic in enumerate(topics)
+    }
+
+plan = study_plan(["Типы данных", "Условия и циклы", "Функции", "Классы и ООП"])
+for day, task in plan.items():
+    print(f"{day}: {task}")
+\`\`\`
+
+Попробуйте переключить тему (кнопка настроек справа вверху), увеличить шрифт, включить **таймер фокуса** на 25 минут или нажать клавишу \`F\` для режима полного погружения.`
+      },
+      {
+        id: 'demo-types',
+        title: '2. Шпаргалка: базовые структуры Python',
+        path: 'demo/02_data_structures.md',
+        type: 'md',
+        content: `# Базовые структуры данных Python
+
+Короткая памятка, которая всегда под рукой, пока вы читаете учебник.
+
+| Структура | Изменяемость | Упорядоченность | Пример |
+| --- | --- | --- | --- |
+| \`list\` (список) | Да | Да | \`[1, 2, 3]\` |
+| \`tuple\` (кортеж) | Нет | Да | \`(1, 2, 3)\` |
+| \`dict\` (словарь) | Да | Да (с 3.7+) | \`{"a": 1, "b": 2}\` |
+| \`set\` (множество) | Да | Нет | \`{1, 2, 3}\` |
+
+## Полезные приёмы
+
+### Генераторы списков (list comprehension)
+\`\`\`python
+squares = [x ** 2 for x in range(1, 11) if x % 2 == 0]
+print(squares)  # [4, 16, 36, 64, 100]
+\`\`\`
+
+### Безопасное получение значения из словаря
+\`\`\`python
+student = {"name": "Артём", "course": 2}
+city = student.get("city", "Не указан")
+print(city)
+\`\`\`
+
+### Контекстный менеджер для работы с файлами
+\`\`\`python
+with open("notes.txt", "r", encoding="utf-8") as f:
+    for line in f:
+        print(line.strip())
+\`\`\``
+      },
+      {
+        id: 'demo-script',
+        title: '3. Пример файла .py',
+        path: 'demo/03_example.py',
+        type: 'py',
+        content: `"""Небольшой учебный скрипт: подсчёт частоты слов в тексте."""
+
+from collections import Counter
+
+
+def count_words(text: str, top_n: int = 5) -> list[tuple[str, int]]:
+    cleaned = "".join(ch.lower() if ch.isalnum() or ch.isspace() else " " for ch in text)
+    words = [w for w in cleaned.split() if len(w) > 2]
+    return Counter(words).most_common(top_n)
+
+
+if __name__ == "__main__":
+    sample = "Python — простой, мощный и удобный язык. Изучать Python легко и интересно!"
+    for word, freq in count_words(sample):
+        print(f"{word}: {freq}")
+`
+      }
+    ];
+
+    const state = {
+      docs: [...DEMO_DOCS],
+      activeId: DEMO_DOCS[0].id,
+      isDemo: true,
+      zipObject: null,
+      zipUrls: [],
+      pdfDoc: null,
+      pdfPage: 1,
+      pdfScale: 1.2,
+      pdfTotal: 1,
+      prefs: {
+        theme: 'dark',
+        font: 'sans',
+        fontSize: 17,
+        lineHeight: '1.7',
+        width: '780px'
+      },
+      readIds: {},
+      bookmarks: [],
+      notes: {},
+      timerSeconds: 25 * 60,
+      timerRunning: false,
+      timerInterval: null,
+      searchQuery: '',
+      rawHtmlCache: ''
+    };
+
+    // Load persisted preferences, bookmarks, notes, read progress
+    function loadPersisted() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved.prefs) Object.assign(state.prefs, saved.prefs);
+        if (saved.readIds) state.readIds = saved.readIds;
+        if (Array.isArray(saved.bookmarks)) state.bookmarks = saved.bookmarks;
+        if (saved.notes) state.notes = saved.notes;
+      } catch (e) { /* ignore storage errors */ }
+    }
+
+    function savePersisted() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          prefs: state.prefs,
+          readIds: state.readIds,
+          bookmarks: state.bookmarks,
+          notes: state.notes
+        }));
+      } catch (e) { /* ignore storage errors */ }
+    }
+
+    function showToast(msg, icon = 'info') {
+      const box = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast-item';
+      el.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 accent-text shrink-0"></i><span>${escapeHtml(msg)}</span>`;
+      box.appendChild(el);
+      if (window.lucide) lucide.createIcons({ nodes: [el] });
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function parseMarkdownFallback(md) {
+      const codeBlocks = [];
+      let text = String(md || '').replace(/\r\n/g, '\n');
+      text = text.replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = codeBlocks.length;
+        const cls = lang ? ` class="language-${escapeHtml(lang)}"` : '';
+        codeBlocks.push(`<pre><code${cls}>${escapeHtml(code.replace(/\n$/, ''))}</code></pre>`);
+        return `\n@@CODEBLOCK_${idx}@@\n`;
+      });
+
+      const inlineFmt = (line) => {
+        let out = escapeHtml(line);
+        out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+        out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+        out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+        return out;
+      };
+
+      const lines = text.split('\n');
+      const html = [];
+      let i = 0;
+      while (i < lines.length) {
+        const line = lines[i];
+        const trim = line.trim();
+        if (!trim) { i++; continue; }
+
+        const cbMatch = trim.match(/^@@CODEBLOCK_(\d+)@@$/);
+        if (cbMatch) {
+          html.push(codeBlocks[Number(cbMatch[1])]);
+          i++;
+          continue;
+        }
+        const hMatch = trim.match(/^(#{1,3})\s+(.+)$/);
+        if (hMatch) {
+          const lvl = hMatch[1].length;
+          html.push(`<h${lvl}>${inlineFmt(hMatch[2])}</h${lvl}>`);
+          i++;
+          continue;
+        }
+        if (trim.startsWith('> ')) {
+          const bq = [];
+          while (i < lines.length && lines[i].trim().startsWith('> ')) {
+            bq.push(inlineFmt(lines[i].trim().slice(2)));
+            i++;
+          }
+          html.push(`<blockquote><p>${bq.join('<br>')}</p></blockquote>`);
+          continue;
+        }
+        if (trim.includes('|') && i + 1 < lines.length && /^\|?[\s:-]+\|[\s|:-]+$/.test(lines[i + 1].trim())) {
+          const parseRow = r => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+          const headers = parseRow(line);
+          i += 2;
+          const rows = [];
+          while (i < lines.length && lines[i].trim().includes('|')) {
+            rows.push(parseRow(lines[i]));
+            i++;
+          }
+          html.push('<table><thead><tr>' + headers.map(h => `<th>${inlineFmt(h)}</th>`).join('') + '</tr></thead><tbody>' +
+            rows.map(r => '<tr>' + r.map(c => `<td>${inlineFmt(c)}</td>`).join('') + '</tr>').join('') +
+            '</tbody></table>');
+          continue;
+        }
+        if (/^[-*]\s+/.test(trim)) {
+          const items = [];
+          while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+            items.push(`<li>${inlineFmt(lines[i].trim().replace(/^[-*]\s+/, ''))}</li>`);
+            i++;
+          }
+          html.push('<ul>' + items.join('') + '</ul>');
+          continue;
+        }
+        if (/^\d+\.\s+/.test(trim)) {
+          const items = [];
+          while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+            items.push(`<li>${inlineFmt(lines[i].trim().replace(/^\d+\.\s+/, ''))}</li>`);
+            i++;
+          }
+          html.push('<ol>' + items.join('') + '</ol>');
+          continue;
+        }
+        const para = [];
+        while (i < lines.length && lines[i].trim() && !lines[i].trim().match(/^(#{1,3}\s|> |[-*]\s|\d+\.\s|@@CODEBLOCK_)/)) {
+          para.push(inlineFmt(lines[i].trim()));
+          i++;
+        }
+        html.push(`<p>${para.join(' ')}</p>`);
+      }
+      return html.join('\n');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast('Код скопирован', 'check')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Код скопирован', 'check');
+      } catch (e) {
+        showToast('Не удалось скопировать', 'alert-circle');
+      }
+      ta.remove();
+    }
+
+    function applyPrefs() {
+      document.body.setAttribute('data-theme', state.prefs.theme);
+      const fontMap = {
+        sans: "'Inter', system-ui, -apple-system, sans-serif",
+        serif: "'Lora', Georgia, serif",
+        mono: "'JetBrains Mono', monospace"
+      };
+      document.documentElement.style.setProperty('--font-reader', fontMap[state.prefs.font] || fontMap.sans);
+      document.documentElement.style.setProperty('--reader-size', state.prefs.fontSize + 'px');
+      document.documentElement.style.setProperty('--reader-lh', state.prefs.lineHeight);
+      document.documentElement.style.setProperty('--reader-width', state.prefs.width);
+
+      document.getElementById('fontSizeVal').textContent = state.prefs.fontSize + 'px';
+      document.getElementById('fontSizeRange').value = state.prefs.fontSize;
+
+      document.querySelectorAll('.theme-btn').forEach(b => {
+        b.style.outline = b.dataset.themeSet === state.prefs.theme ? '2px solid var(--accent)' : 'none';
+      });
+      document.querySelectorAll('.font-btn').forEach(b => {
+        const active = b.dataset.fontSet === state.prefs.font;
+        b.style.borderColor = active ? 'var(--accent)' : 'var(--border)';
+        b.style.color = active ? 'var(--accent)' : 'var(--text)';
+      });
+      document.querySelectorAll('.lh-btn').forEach(b => {
+        const active = b.dataset.lhSet === String(state.prefs.lineHeight);
+        b.style.borderColor = active ? 'var(--accent)' : 'var(--border)';
+        b.style.color = active ? 'var(--accent)' : 'var(--text)';
+      });
+      document.querySelectorAll('.width-btn').forEach(b => {
+        const active = b.dataset.widthSet === state.prefs.width;
+        b.style.borderColor = active ? 'var(--accent)' : 'var(--border)';
+        b.style.color = active ? 'var(--accent)' : 'var(--text)';
+      });
+    }
+
+    function naturalSort(a, b) {
+      return a.localeCompare(b, 'ru', { numeric: true, sensitivity: 'base' });
+    }
+
+    function getFileIcon(type) {
+      const map = {
+        pdf: 'file-text',
+        md: 'book-marked',
+        html: 'globe',
+        htm: 'globe',
+        py: 'code-2',
+        txt: 'align-left'
+      };
+      return map[type] || 'file';
+    }
+
+    function renderFileList() {
+      const list = document.getElementById('fileList');
+      const q = document.getElementById('fileFilterInput').value.trim().toLowerCase();
+      const filtered = state.docs.filter(d => d.title.toLowerCase().includes(q) || d.path.toLowerCase().includes(q));
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="text-xs muted text-center py-8">Ничего не найдено</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(doc => {
+        const active = doc.id === state.activeId;
+        const done = !!state.readIds[doc.id];
+        return `
+          <button data-doc-id="${escapeHtml(doc.id)}" class="doc-item w-full text-left px-3 py-2.5 rounded-xl flex items-start gap-2.5 transition cursor-pointer border ${active ? 'accent-soft' : 'border-transparent hover:opacity-90'}" style="${active ? 'border-color: var(--accent);' : ''}">
+            <i data-lucide="${getFileIcon(doc.type)}" class="w-4 h-4 mt-0.5 shrink-0 ${active ? 'accent-text' : 'muted'}"></i>
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-medium leading-snug line-clamp-2">${escapeHtml(doc.title)}</div>
+              <div class="text-[11px] muted truncate mt-0.5 uppercase">${escapeHtml(doc.type)}</div>
+            </div>
+            ${done ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.doc-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openDoc(btn.dataset.docId);
+          closeMobileSidebar();
+        });
+      });
+
+      const readCount = state.docs.filter(d => state.readIds[d.id]).length;
+      document.getElementById('readCountStat').textContent = `Прочитано: ${readCount} / ${state.docs.length}`;
+      if (window.lucide) lucide.createIcons({ nodes: [list] });
+    }
+
+    function renderBookmarks() {
+      const box = document.getElementById('bookmarkList');
+      if (!state.bookmarks.length) {
+        box.innerHTML = `<div class="text-xs muted text-center py-8 px-4">Закладок пока нет. Нажмите на значок закладки в верхней панели, чтобы сохранить нужное место.</div>`;
+        return;
+      }
+      box.innerHTML = state.bookmarks.map(bm => `
+        <div class="p-2.5 rounded-xl elevated border flex items-start justify-between gap-2">
+          <button data-bm-id="${escapeHtml(bm.id)}" class="bm-jump text-left min-w-0 flex-1 cursor-pointer">
+            <div class="text-xs font-semibold truncate">${escapeHtml(bm.title)}</div>
+            <div class="text-[11px] muted mt-0.5">${escapeHtml(bm.label)}</div>
+          </button>
+          <button data-bm-del="${escapeHtml(bm.id)}" class="bm-del p-1 rounded hover:opacity-75 muted cursor-pointer" title="Удалить">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      `).join('');
+
+      box.querySelectorAll('.bm-jump').forEach(el => {
+        el.addEventListener('click', () => {
+          const bm = state.bookmarks.find(x => x.id === el.dataset.bmId);
+          if (!bm) return;
+          const exists = state.docs.some(d => d.id === bm.docId);
+          if (!exists) {
+            showToast('Сначала откройте соответствующий архив или файл', 'info');
+            return;
+          }
+          openDoc(bm.docId, bm.page || 1, bm.scrollTop || 0);
+          closeMobileSidebar();
+        });
+      });
+
+      box.querySelectorAll('.bm-del').forEach(el => {
+        el.addEventListener('click', () => {
+          state.bookmarks = state.bookmarks.filter(x => x.id !== el.dataset.bmDel);
+          savePersisted();
+          renderBookmarks();
+          updateHeaderButtons();
+        });
+      });
+      if (window.lucide) lucide.createIcons({ nodes: [box] });
+    }
+
+    function updateHeaderButtons() {
+      const doc = state.docs.find(d => d.id === state.activeId);
+      if (!doc) return;
+      const isRead = !!state.readIds[doc.id];
+      const readBtn = document.getElementById('markReadBtn');
+      readBtn.classList.toggle('text-emerald-400', isRead);
+      readBtn.title = isRead ? 'Отмечено как прочитанное' : 'Отметить прочитанным';
+
+      const hasBm = state.bookmarks.some(b => b.docId === doc.id && (doc.type !== 'pdf' || b.page === state.pdfPage));
+      const bmBtn = document.getElementById('bookmarkBtn');
+      bmBtn.classList.toggle('accent-text', hasBm);
+    }
+
+    function updateChapterNav() {
+      const idx = state.docs.findIndex(d => d.id === state.activeId);
+      const prevBtn = document.getElementById('prevChapterBtn');
+      const nextBtn = document.getElementById('nextChapterBtn');
+      prevBtn.disabled = idx <= 0;
+      nextBtn.disabled = idx < 0 || idx >= state.docs.length - 1;
+      prevBtn.querySelector('span').textContent = idx > 0 ? state.docs[idx - 1].title : 'Назад';
+      nextBtn.querySelector('span').textContent = (idx >= 0 && idx < state.docs.length - 1) ? state.docs[idx + 1].title : 'Далее';
+    }
+
+    function enhanceCodeBlocks(container) {
+      container.querySelectorAll('pre').forEach(pre => {
+        if (pre.parentElement && pre.parentElement.classList.contains('code-wrapper')) return;
+        const code = pre.querySelector('code');
+        let lang = 'code';
+        if (code) {
+          const cls = Array.from(code.classList).find(c => c.startsWith('language-'));
+          if (cls) lang = cls.replace('language-', '');
+          if (window.hljs) {
+            try { hljs.highlightElement(code); } catch (e) {}
+          }
+        }
+        const wrap = document.createElement('div');
+        wrap.className = 'code-wrapper';
+        const header = document.createElement('div');
+        header.className = 'code-header';
+        header.innerHTML = `<span>${escapeHtml(lang)}</span><button class="copy-code-btn hover:text-white transition flex items-center gap-1 cursor-pointer"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Копировать</button>`;
+        pre.parentNode.insertBefore(wrap, pre);
+        wrap.appendChild(header);
+        wrap.appendChild(pre);
+        header.querySelector('.copy-code-btn').addEventListener('click', () => {
+          copyText(code ? code.textContent : pre.textContent);
+        });
+      });
+      if (window.lucide) lucide.createIcons({ nodes: [container] });
+    }
+
+    function estimateReadTime(text) {
+      const words = (text || '').trim().split(/\s+/).filter(Boolean).length;
+      const mins = Math.max(1, Math.round(words / 180));
+      return `~${mins} мин чтения`;
+    }
+
+    async function renderPdfPage(pageNum) {
+      if (!state.pdfDoc) return;
+      const wrap = document.getElementById('pdfCanvasWrap');
+      wrap.innerHTML = '';
+      state.pdfPage = Math.max(1, Math.min(pageNum, state.pdfTotal));
+      document.getElementById('pdfPageInput').value = state.pdfPage;
+      document.getElementById('pdfZoomLabel').textContent = Math.round(state.pdfScale * 100) + '%';
+
+      const page = await state.pdfDoc.getPage(state.pdfPage);
+      const viewport = page.getViewport({ scale: state.pdfScale });
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(viewport.width * dpr);
+      canvas.height = Math.floor(viewport.height * dpr);
+      canvas.style.width = viewport.width + 'px';
+      canvas.style.height = viewport.height + 'px';
+      ctx.scale(dpr, dpr);
+      wrap.appendChild(canvas);
+
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      const pct = state.pdfTotal > 1 ? Math.round((state.pdfPage / state.pdfTotal) * 100) : 100;
+      document.getElementById('readingProgress').style.width = pct + '%';
+      document.getElementById('docMeta').textContent = `PDF • Страница ${state.pdfPage} из ${state.pdfTotal}`;
+      updateHeaderButtons();
+    }
+
+    async function openDoc(docId, targetPage = 1, scrollTop = 0) {
+      const doc = state.docs.find(d => d.id === docId);
+      if (!doc) return;
+      state.activeId = doc.id;
+      document.getElementById('docTitle').textContent = doc.title;
+      document.getElementById('demoBanner').classList.toggle('hidden', !state.isDemo);
+      document.getElementById('noteTextarea').value = state.notes[doc.id] || '';
+      clearDocSearch();
+
+      const contentEl = document.getElementById('readerContent');
+      const pdfWrap = document.getElementById('pdfCanvasWrap');
+      const pdfCtrl = document.getElementById('pdfControls');
+      const viewport = document.getElementById('readerViewport');
+
+      if (doc.type === 'pdf') {
+        contentEl.classList.add('hidden');
+        pdfWrap.classList.remove('hidden');
+        pdfCtrl.classList.remove('hidden');
+        pdfCtrl.classList.add('flex');
+        pdfWrap.innerHTML = `<div class="text-center py-12 muted text-sm">Загрузка PDF...</div>`;
+
+        try {
+          const bytes = doc.getBytes ? await doc.getBytes() : doc.bytes;
+          state.pdfDoc = await pdfjsLib.getDocument({ data: bytes.slice(0) }).promise;
+          state.pdfTotal = state.pdfDoc.numPages;
+          document.getElementById('pdfPageCount').textContent = state.pdfTotal;
+          document.getElementById('pdfPageInput').max = state.pdfTotal;
+          await renderPdfPage(targetPage);
+        } catch (err) {
+          pdfWrap.innerHTML = `<div class="text-center py-12 text-rose-400 text-sm">Не удалось отобразить PDF: ${escapeHtml(err.message)}</div>`;
+        }
+      } else {
+        state.pdfDoc = null;
+        pdfWrap.classList.add('hidden');
+        pdfCtrl.classList.add('hidden');
+        pdfCtrl.classList.remove('flex');
+        contentEl.classList.remove('hidden');
+
+        let text = '';
+        if (typeof doc.content === 'string') {
+          text = doc.content;
+        } else if (doc.getText) {
+          text = await doc.getText();
+        }
+
+        let html = '';
+        if (doc.type === 'md') {
+          html = (window.marked && typeof marked.parse === 'function')
+            ? marked.parse(text)
+            : parseMarkdownFallback(text);
+        } else if (doc.type === 'html' || doc.type === 'htm') {
+          const parser = new DOMParser();
+          const parsed = parser.parseFromString(text, 'text/html');
+          parsed.querySelectorAll('script').forEach(s => s.remove());
+          // Resolve images from ZIP if present
+          if (state.zipObject) {
+            const baseDir = doc.path.includes('/') ? doc.path.slice(0, doc.path.lastIndexOf('/') + 1) : '';
+            const imgs = Array.from(parsed.querySelectorAll('img[src]'));
+            for (const img of imgs) {
+              const src = img.getAttribute('src');
+              if (src && !src.startsWith('http') && !src.startsWith('data:')) {
+                const fullPath = normalizeZipPath(baseDir + src);
+                const entry = state.zipObject.file(fullPath);
+                if (entry) {
+                  const blob = await entry.async('blob');
+                  const url = URL.createObjectURL(blob);
+                  state.zipUrls.push(url);
+                  img.setAttribute('src', url);
+                }
+              }
+            }
+          }
+          html = parsed.body ? parsed.body.innerHTML : text;
+        } else if (doc.type === 'py') {
+          html = `<h1>${escapeHtml(doc.title)}</h1><pre><code class="language-python">${escapeHtml(text)}</code></pre>`;
+        } else {
+          html = `<h1>${escapeHtml(doc.title)}</h1>` + text.split(/\n{2,}/).map(p => `<p>${escapeHtml(p).replace(/\n/g, '<br>')}</p>`).join('');
+        }
+
+        contentEl.innerHTML = html;
+        state.rawHtmlCache = html;
+        enhanceCodeBlocks(contentEl);
+        document.getElementById('docMeta').textContent = `${doc.type.toUpperCase()} • ${estimateReadTime(text)}`;
+      }
+
+      renderFileList();
+      updateHeaderButtons();
+      updateChapterNav();
+      viewport.scrollTop = scrollTop;
+      updateScrollProgress();
+    }
+
+    function normalizeZipPath(p) {
+      const parts = p.split('/');
+      const out = [];
+      for (const part of parts) {
+        if (!part || part === '.') continue;
+        if (part === '..') out.pop();
+        else out.push(part);
+      }
+      return out.join('/');
+    }
+
+    function revokeZipUrls() {
+      state.zipUrls.forEach(u => URL.revokeObjectURL(u));
+      state.zipUrls = [];
+    }
+
+    function clearDocSearch() {
+      state.searchQuery = '';
+      document.getElementById('docSearchInput').value = '';
+      document.getElementById('docSearchCount').textContent = '';
+    }
+
+    function runDocSearch(query) {
+      const contentEl = document.getElementById('readerContent');
+      const doc = state.docs.find(d => d.id === state.activeId);
+      if (!doc || doc.type === 'pdf') {
+        document.getElementById('docSearchCount').textContent = doc && doc.type === 'pdf' ? 'Для текста/HTML/MD' : '';
+        return;
+      }
+      contentEl.innerHTML = state.rawHtmlCache;
+      if (!query.trim()) {
+        enhanceCodeBlocks(contentEl);
+        document.getElementById('docSearchCount').textContent = '';
+        return;
+      }
+      const esc = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`(${esc})`, 'gi');
+      let count = 0;
+
+      const walker = document.createTreeWalker(contentEl, NodeFilter.SHOW_TEXT, null);
+      const nodes = [];
+      let n;
+      while ((n = walker.nextNode())) {
+        if (n.nodeValue && n.nodeValue.match(regex)) nodes.push(n);
+      }
+      nodes.forEach(node => {
+        const frag = document.createDocumentFragment();
+        let lastIdx = 0;
+        node.nodeValue.replace(regex, (match, _, offset) => {
+          frag.appendChild(document.createTextNode(node.nodeValue.slice(lastIdx, offset)));
+          const mark = document.createElement('mark');
+          mark.className = 'search-hl';
+          mark.textContent = match;
+          frag.appendChild(mark);
+          lastIdx = offset + match.length;
+          count++;
+        });
+        frag.appendChild(document.createTextNode(node.nodeValue.slice(lastIdx)));
+        node.parentNode.replaceChild(frag, node);
+      });
+      enhanceCodeBlocks(contentEl);
+      document.getElementById('docSearchCount').textContent = count ? `Найдено: ${count}` : 'Нет совпадений';
+      const first = contentEl.querySelector('mark.search-hl');
+      if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    async function handleFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+
+      revokeZipUrls();
+      const first = files[0];
+      const ext = (first.name.split('.').pop() || '').toLowerCase();
+
+      if (ext === 'zip' && files.length === 1) {
+        showToast('Распаковка архива...', 'loader');
+        try {
+          const zip = await JSZip.loadAsync(first);
+          state.zipObject = zip;
+          const allowed = new Set(['pdf', 'html', 'htm', 'md', 'txt', 'py']);
+          const entries = [];
+          zip.forEach((relPath, entry) => {
+            if (entry.dir) return;
+            if (relPath.startsWith('__MACOSX/') || relPath.includes('/.')) return;
+            const eExt = (relPath.split('.').pop() || '').toLowerCase();
+            if (allowed.has(eExt)) entries.push({ relPath, entry, ext: eExt });
+          });
+
+          entries.sort((a, b) => naturalSort(a.relPath, b.relPath));
+          if (!entries.length) {
+            showToast('В архиве не найдено PDF, HTML, MD, TXT или PY файлов', 'alert-circle');
+            return;
+          }
+
+          state.docs = entries.map(e => {
+            const baseName = e.relPath.split('/').pop().replace(/\.[^.]+$/, '');
+            return {
+              id: 'zip:' + first.name + ':' + e.relPath,
+              title: baseName,
+              path: e.relPath,
+              type: e.ext,
+              getBytes: e.ext === 'pdf' ? () => e.entry.async('uint8array') : null,
+              getText: e.ext !== 'pdf' ? () => e.entry.async('string') : null
+            };
+          });
+          state.isDemo = false;
+          document.getElementById('librarySubtitle').textContent = `${first.name.replace(/\.zip$/i, '')} • ${state.docs.length} ф.`;
+          showToast(`Открыто файлов: ${state.docs.length}`, 'check');
+          openDoc(state.docs[0].id);
+        } catch (err) {
+          showToast('Ошибка при чтении ZIP: ' + err.message, 'alert-circle');
+        }
+        return;
+      }
+
+      // Single or multiple direct files
+      state.zipObject = null;
+      const docs = [];
+      for (const f of files) {
+        const fExt = (f.name.split('.').pop() || '').toLowerCase();
+        const title = f.name.replace(/\.[^.]+$/, '');
+        if (fExt === 'pdf') {
+          const buf = await f.arrayBuffer();
+          docs.push({
+            id: 'file:' + f.name + ':' + f.size,
+            title,
+            path: f.name,
+            type: 'pdf',
+            bytes: new Uint8Array(buf)
+          });
+        } else {
+          const text = await f.text();
+          docs.push({
+            id: 'file:' + f.name + ':' + f.size,
+            title,
+            path: f.name,
+            type: ['md', 'html', 'htm', 'py'].includes(fExt) ? fExt : 'txt',
+            content: text
+          });
+        }
+      }
+      docs.sort((a, b) => naturalSort(a.title, b.title));
+      state.docs = docs;
+      state.isDemo = false;
+      document.getElementById('librarySubtitle').textContent = files.length === 1 ? files[0].name : `Выбрано файлов: ${files.length}`;
+      showToast(`Загружено: ${docs.length}`, 'check');
+      openDoc(docs[0].id);
+    }
+
+    function updateScrollProgress() {
+      const doc = state.docs.find(d => d.id === state.activeId);
+      if (doc && doc.type === 'pdf') return;
+      const vp = document.getElementById('readerViewport');
+      const max = vp.scrollHeight - vp.clientHeight;
+      const pct = max > 0 ? Math.min(100, Math.round((vp.scrollTop / max) * 100)) : 0;
+      document.getElementById('readingProgress').style.width = pct + '%';
+    }
+
+    function addBookmarkCurrent() {
+      const doc = state.docs.find(d => d.id === state.activeId);
+      if (!doc) return;
+      const vp = document.getElementById('readerViewport');
+      const isPdf = doc.type === 'pdf';
+      const bmId = `${doc.id}::${isPdf ? state.pdfPage : Math.round(vp.scrollTop)}`;
+      const existing = state.bookmarks.findIndex(b => b.id === bmId);
+      if (existing >= 0) {
+        state.bookmarks.splice(existing, 1);
+        showToast('Закладка удалена', 'bookmark');
+      } else {
+        state.bookmarks.unshift({
+          id: bmId,
+          docId: doc.id,
+          title: doc.title,
+          page: isPdf ? state.pdfPage : 1,
+          scrollTop: isPdf ? 0 : vp.scrollTop,
+          label: isPdf ? `Страница ${state.pdfPage}` : `Позиция ${Math.round((vp.scrollTop / Math.max(1, vp.scrollHeight - vp.clientHeight)) * 100)}%`
+        });
+        showToast('Закладка сохранена', 'bookmark');
+      }
+      savePersisted();
+      renderBookmarks();
+      updateHeaderButtons();
+    }
+
+    function toggleTimer() {
+      if (state.timerRunning) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+        state.timerRunning = false;
+        showToast('Таймер на паузе', 'timer');
+        return;
+      }
+      state.timerRunning = true;
+      showToast('Таймер фокуса запущен', 'timer');
+      state.timerInterval = setInterval(() => {
+        if (state.timerSeconds <= 0) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+          state.timerRunning = false;
+          state.timerSeconds = 25 * 60;
+          updateTimerDisplay();
+          showToast('Время фокуса вышло! Сделайте перерыв 5 мин.', 'coffee');
+          return;
+        }
+        state.timerSeconds--;
+        updateTimerDisplay();
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(state.timerSeconds / 60)).padStart(2, '0');
+      const s = String(state.timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    }
+
+    function toggleZen() {
+      document.body.classList.toggle('zen-mode');
+    }
+
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.add('open');
+      document.getElementById('sidebarBackdrop').classList.remove('hidden');
+    }
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebarBackdrop').classList.add('hidden');
+    }
+
+    function initEvents() {
+      document.getElementById('openFileBtn').addEventListener('click', () => document.getElementById('fileInput').click());
+      document.getElementById('demoOpenBtn').addEventListener('click', () => document.getElementById('fileInput').click());
+      document.getElementById('fileInput').addEventListener('change', e => handleFiles(e.target.files));
+
+      // Drag & drop
+      let dragDepth = 0;
+      const overlay = document.getElementById('dropOverlay');
+      window.addEventListener('dragenter', e => {
+        e.preventDefault();
+        dragDepth++;
+        overlay.classList.add('active');
+      });
+      window.addEventListener('dragover', e => e.preventDefault());
+      window.addEventListener('dragleave', e => {
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) overlay.classList.remove('active');
+      });
+      window.addEventListener('drop', e => {
+        e.preventDefault();
+        dragDepth = 0;
+        overlay.classList.remove('active');
+        if (e.dataTransfer && e.dataTransfer.files) handleFiles(e.dataTransfer.files);
+      });
+
+      // Sidebar toggle
+      document.getElementById('toggleSidebarBtn').addEventListener('click', () => {
+        if (window.innerWidth < 1024) openMobileSidebar();
+        else document.getElementById('sidebar').classList.toggle('hidden');
+      });
+      document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+      document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+      // Sidebar tabs
+      document.querySelectorAll('.stab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.stab;
+          document.querySelectorAll('.stab-btn').forEach(b => {
+            const active = b.dataset.stab === target;
+            b.style.borderColor = active ? 'var(--accent)' : 'transparent';
+            b.style.color = active ? 'var(--accent)' : 'var(--text-muted)';
+          });
+          ['files', 'bookmarks', 'notes'].forEach(id => {
+            const el = document.getElementById('stab-' + id);
+            el.classList.toggle('hidden', id !== target);
+            el.classList.toggle('flex', id === target);
+          });
+        });
+      });
+
+      document.getElementById('fileFilterInput').addEventListener('input', renderFileList);
+
+      // Notes
+      let noteTimer = null;
+      document.getElementById('noteTextarea').addEventListener('input', e => {
+        state.notes[state.activeId] = e.target.value;
+        clearTimeout(noteTimer);
+        noteTimer = setTimeout(() => {
+          savePersisted();
+          const st = document.getElementById('noteSavedStatus');
+          st.style.opacity = '1';
+          setTimeout(() => st.style.opacity = '0', 1200);
+        }, 300);
+      });
+      document.getElementById('clearNoteBtn').addEventListener('click', () => {
+        document.getElementById('noteTextarea').value = '';
+        delete state.notes[state.activeId];
+        savePersisted();
+        showToast('Заметка очищена', 'trash-2');
+      });
+      document.getElementById('exportNotesBtn').addEventListener('click', () => {
+        const lines = [];
+        Object.entries(state.notes).forEach(([id, txt]) => {
+          if (!txt.trim()) return;
+          const doc = state.docs.find(d => d.id === id);
+          lines.push(`=== ${doc ? doc.title : id} ===\n${txt.trim()}\n`);
+        });
+        if (!lines.length) {
+          showToast('Нет заметок для экспорта', 'info');
+          return;
+        }
+        const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'мои_заметки_python.txt';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Заметки сохранены в файл', 'download');
+      });
+
+      // Header buttons
+      document.getElementById('bookmarkBtn').addEventListener('click', addBookmarkCurrent);
+      document.getElementById('addBookmarkQuickBtn').addEventListener('click', addBookmarkCurrent);
+      document.getElementById('markReadBtn').addEventListener('click', () => {
+        if (state.readIds[state.activeId]) {
+          delete state.readIds[state.activeId];
+          showToast('Отметка «Прочитано» снята', 'circle');
+        } else {
+          state.readIds[state.activeId] = true;
+          showToast('Раздел отмечен прочитанным', 'check-circle-2');
+        }
+        savePersisted();
+        renderFileList();
+        updateHeaderButtons();
+      });
+
+      document.getElementById('timerToggleBtn').addEventListener('click', toggleTimer);
+      document.getElementById('timerToggleBtn').addEventListener('dblclick', () => {
+        clearInterval(state.timerInterval);
+        state.timerRunning = false;
+        state.timerSeconds = 25 * 60;
+        updateTimerDisplay();
+        showToast('Таймер сброшен', 'rotate-ccw');
+      });
+
+      // Zen Mode
+      document.getElementById('zenBtn').addEventListener('click', toggleZen);
+      document.getElementById('zenExitBtn').addEventListener('click', toggleZen);
+
+      // Settings Popover
+      const popover = document.getElementById('settingsPopover');
+      document.getElementById('settingsBtn').addEventListener('click', e => {
+        e.stopPropagation();
+        popover.classList.toggle('hidden');
+      });
+      document.addEventListener('click', e => {
+        if (!popover.contains(e.target) && e.target.id !== 'settingsBtn') popover.classList.add('hidden');
+      });
+      document.querySelectorAll('.theme-btn').forEach(b => b.addEventListener('click', () => {
+        state.prefs.theme = b.dataset.themeSet; applyPrefs(); savePersisted();
+      }));
+      document.querySelectorAll('.font-btn').forEach(b => b.addEventListener('click', () => {
+        state.prefs.font = b.dataset.fontSet; applyPrefs(); savePersisted();
+      }));
+      document.getElementById('fontSizeRange').addEventListener('input', e => {
+        state.prefs.fontSize = Number(e.target.value); applyPrefs(); savePersisted();
+      });
+      document.querySelectorAll('.lh-btn').forEach(b => b.addEventListener('click', () => {
+        state.prefs.lineHeight = b.dataset.lhSet; applyPrefs(); savePersisted();
+      }));
+      document.querySelectorAll('.width-btn').forEach(b => b.addEventListener('click', () => {
+        state.prefs.width = b.dataset.widthSet; applyPrefs(); savePersisted();
+      }));
+
+      // In-doc search
+      const searchBar = document.getElementById('docSearchBar');
+      const searchInput = document.getElementById('docSearchInput');
+      document.getElementById('docSearchToggleBtn').addEventListener('click', () => {
+        searchBar.classList.toggle('hidden');
+        searchBar.classList.toggle('flex');
+        if (!searchBar.classList.contains('hidden')) searchInput.focus();
+      });
+      searchInput.addEventListener('input', e => runDocSearch(e.target.value));
+      document.getElementById('docSearchClearBtn').addEventListener('click', () => {
+        clearDocSearch();
+        runDocSearch('');
+        searchBar.classList.add('hidden');
+        searchBar.classList.remove('flex');
+      });
+
+      // PDF controls
+      document.getElementById('pdfPrevBtn').addEventListener('click', () => {
+        if (state.pdfPage > 1) renderPdfPage(state.pdfPage - 1);
+      });
+      document.getElementById('pdfNextBtn').addEventListener('click', () => {
+        if (state.pdfPage < state.pdfTotal) renderPdfPage(state.pdfPage + 1);
+      });
+      document.getElementById('pdfPageInput').addEventListener('change', e => {
+        renderPdfPage(parseInt(e.target.value, 10) || 1);
+      });
+      document.getElementById('pdfZoomInBtn').addEventListener('click', () => {
+        state.pdfScale = Math.min(2.6, +(state.pdfScale + 0.15).toFixed(2));
+        renderPdfPage(state.pdfPage);
+      });
+      document.getElementById('pdfZoomOutBtn').addEventListener('click', () => {
+        state.pdfScale = Math.max(0.6, +(state.pdfScale - 0.15).toFixed(2));
+        renderPdfPage(state.pdfPage);
+      });
+
+      // Prev / Next chapter
+      document.getElementById('prevChapterBtn').addEventListener('click', () => {
+        const idx = state.docs.findIndex(d => d.id === state.activeId);
+        if (idx > 0) openDoc(state.docs[idx - 1].id);
+      });
+      document.getElementById('nextChapterBtn').addEventListener('click', () => {
+        const idx = state.docs.findIndex(d => d.id === state.activeId);
+        if (idx >= 0 && idx < state.docs.length - 1) openDoc(state.docs[idx + 1].id);
+      });
+
+      // Scroll progress
+      document.getElementById('readerViewport').addEventListener('scroll', updateScrollProgress);
+
+      // Shortcuts modal
+      const modal = document.getElementById('shortcutsModal');
+      document.getElementById('openShortcutsBtn').addEventListener('click', () => modal.classList.remove('hidden'));
+      document.getElementById('closeShortcutsBtn').addEventListener('click', () => modal.classList.add('hidden'));
+      modal.addEventListener('click', e => { if (e.target === modal) modal.classList.add('hidden'); });
+
+      // Keyboard shortcuts
+      document.addEventListener('keydown', e => {
+        const tag = (e.target.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea') {
+          if (e.key === 'Escape') {
+            e.target.blur();
+            modal.classList.add('hidden');
+          }
+          return;
+        }
+        if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') {
+          e.preventDefault(); toggleZen();
+        } else if (e.key === 'b' || e.key === 'B' || e.key === 'и' || e.key === 'И') {
+          e.preventDefault(); addBookmarkCurrent();
+        } else if (e.key === '/') {
+          e.preventDefault();
+          searchBar.classList.remove('hidden');
+          searchBar.classList.add('flex');
+          searchInput.focus();
+        } else if (e.key === 'Escape') {
+          document.body.classList.remove('zen-mode');
+          modal.classList.add('hidden');
+          popover.classList.add('hidden');
+        } else if (e.key === 'ArrowRight') {
+          const doc = state.docs.find(d => d.id === state.activeId);
+          if (doc && doc.type === 'pdf') {
+            if (state.pdfPage < state.pdfTotal) renderPdfPage(state.pdfPage + 1);
+          } else {
+            const idx = state.docs.findIndex(d => d.id === state.activeId);
+            if (idx >= 0 && idx < state.docs.length - 1) openDoc(state.docs[idx + 1].id);
+          }
+        } else if (e.key === 'ArrowLeft') {
+          const doc = state.docs.find(d => d.id === state.activeId);
+          if (doc && doc.type === 'pdf') {
+            if (state.pdfPage > 1) renderPdfPage(state.pdfPage - 1);
+          } else {
+            const idx = state.docs.findIndex(d => d.id === state.activeId);
+            if (idx > 0) openDoc(state.docs[idx - 1].id);
+          }
+        }
+      });
+    }
+
+    // Initialize
+    loadPersisted();
+    applyPrefs();
+    renderBookmarks();
+    initEvents();
+    openDoc(state.activeId);
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
